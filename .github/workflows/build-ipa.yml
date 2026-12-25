@@ -2,16 +2,27 @@ name: Build Unsigned iOS IPA
 
 on:
   push:
-    branches: [ main ]
     tags: [ 'v*' ]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'macOS runner image'
+        required: false
+        default: 'macos-15-intel'
+        type: choice
+        options:
+          - macos-15-intel
+          - macos-26-intel
+          - macos-15
+          - macos-26
+          - xcode-27
 
 permissions:
   contents: write
 
 jobs:
   build-ipa:
-    runs-on: macos-15-intel
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
 
     steps:
       - name: Checkout repository
@@ -69,7 +80,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="${GITHUB_REF_TYPE}"
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             RELEASE_TAG="${GITHUB_REF_NAME}"
           else
