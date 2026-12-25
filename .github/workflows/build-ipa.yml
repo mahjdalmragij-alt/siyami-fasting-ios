@@ -8,11 +8,11 @@ on:
       runner:
         description: 'macOS runner image'
         required: false
-        default: 'macos-15-intel'
+        default: 'macos-26-intel'
         type: choice
         options:
-          - macos-15-intel
           - macos-26-intel
+          - macos-15-intel
           - macos-15
           - macos-26
           - xcode-27
@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   build-ipa:
-    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
 
     steps:
       - name: Checkout repository
@@ -31,14 +31,15 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: Install XcodeGen
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: 1
-          HOMEBREW_NO_INSTALL_CLEANUP: 1
-        run: brew install xcodegen
+      - name: Install prebuilt XcodeGen
+        run: |
+          curl -fsSL https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip -o /tmp/xcodegen.zip
+          unzip -q /tmp/xcodegen.zip -d /tmp
+          chmod +x /tmp/xcodegen/bin/xcodegen
+          /tmp/xcodegen/bin/xcodegen --version
 
       - name: Generate Xcode project
-        run: xcodegen generate
+        run: /tmp/xcodegen/bin/xcodegen generate
 
       - name: Build unsigned Release app for iOS (arm64)
         run: |
